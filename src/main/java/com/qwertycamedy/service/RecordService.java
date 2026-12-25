@@ -1,10 +1,11 @@
 package com.qwertycamedy.service;
 
-import com.qwertycamedy.dao.RecordDao;
+import com.qwertycamedy.repository.RecordRepository;
 import com.qwertycamedy.entity.ERecordStatus;
 import com.qwertycamedy.entity.Record;
 import com.qwertycamedy.entity.dto.RecordsContainerDto;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,16 +16,16 @@ import java.util.stream.Collectors;
 @Service
 @Transactional
 public class RecordService {
-    private final RecordDao recordDao;
+    private final RecordRepository recordRepository;
 
     @Autowired
-    public RecordService(RecordDao recordDao) {
-        this.recordDao = recordDao;
+    public RecordService(RecordRepository recordRepository) {
+        this.recordRepository = recordRepository;
     }
 
     @Transactional(readOnly = true)
     public RecordsContainerDto findAllRecords(String filterMode) {
-        List<Record> records = recordDao.findAllRecords();
+        List<Record> records = recordRepository.findAllByOrderByIdAsc();
         int numberOfDone = (int) records.stream()
                 .filter(record -> record.getStatus() == ERecordStatus.DONE)
                 .count();
@@ -54,15 +55,15 @@ public class RecordService {
 
     public void saveRecord(String title) {
         if (title != null && !title.isBlank()) {
-            recordDao.saveRecord(new Record(title));
+            recordRepository.save(new Record(title));
         }
     }
 
     public void updateRecordStatus(int id, ERecordStatus newStatus) {
-        recordDao.updateRecordStatus(id, newStatus);
+        recordRepository.update(id, newStatus);
     }
 
     public void removeRecord(int id) {
-        recordDao.removeRecord(id);
+        recordRepository.deleteById(id);
     }
 }
